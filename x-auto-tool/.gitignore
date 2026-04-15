@@ -1,0 +1,19 @@
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Apps Script CLI（clasp使用時）
+.clasprc.json
+.clasp.json
+
+# 個人メモ
+notes.md
+TODO.md
+
+# 環境変数（万一作る場合）
+.env
+.env.local
+*.secret

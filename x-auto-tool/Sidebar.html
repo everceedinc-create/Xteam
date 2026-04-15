@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <style>
+      body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; padding: 12px; color: #333; }
+      h2 { font-size: 16px; margin-top: 0; }
+      label { display: block; font-size: 12px; color: #666; margin-top: 12px; }
+      input[type=text] { width: 100%; padding: 6px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; font-size: 13px; }
+      button { margin-top: 16px; width: 100%; padding: 10px; background: #1a73e8; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 13px; }
+      button:hover { background: #1765c1; }
+      .hint { font-size: 11px; color: #999; margin-top: 8px; line-height: 1.5; }
+      .step { margin-top: 18px; padding: 10px; background: #f8f9fa; border-radius: 4px; }
+      a.auth-link { display: inline-block; margin-top: 8px; padding: 8px 12px; background: #000; color: #fff; text-decoration: none; border-radius: 4px; font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <h2>Xアカウントを追加</h2>
+
+    <label>アカウント識別名（半角英数、シート名に使われます）</label>
+    <input type="text" id="accountName" placeholder="例: brand_main">
+
+    <button onclick="startAuth()">認証用URLを発行</button>
+
+    <div id="result" class="step" style="display:none;">
+      <p>下のリンクをクリックしてXにログインし、連携を許可してください。</p>
+      <a id="authLink" class="auth-link" target="_blank">Xにログインして連携</a>
+      <p class="hint">認証完了後、自動でアカウント別シートが生成されます。完了したらこのサイドバーを閉じてください。</p>
+    </div>
+
+    <p class="hint">
+      ※ 事前に Apps Script のスクリプトプロパティに <code>X_CLIENT_ID</code> と <code>X_CLIENT_SECRET</code> を登録しておく必要があります。<br>
+      ※ Twitter Developer Portal の Callback URL に下記URLを登録してください:<br>
+      <code id="callback"></code>
+    </p>
+
+    <script>
+      // コールバックURLを表示
+      google.script.run.withSuccessHandler(function(url) {
+        document.getElementById('callback').textContent = url;
+      }).getCallbackUrl();
+
+      function startAuth() {
+        const name = document.getElementById('accountName').value.trim();
+        if (!name) { alert('アカウント識別名を入力してください'); return; }
+        if (!/^[A-Za-z0-9_-]+$/.test(name)) { alert('半角英数・アンダースコア・ハイフンのみ使用可'); return; }
+        google.script.run
+          .withSuccessHandler(function(url) {
+            document.getElementById('authLink').href = url;
+            document.getElementById('result').style.display = 'block';
+          })
+          .withFailureHandler(function(err) { alert('エラー: ' + err.message); })
+          .startXOAuth(name);
+      }
+    </script>
+  </body>
+</html>
